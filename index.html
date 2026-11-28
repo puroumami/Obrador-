@@ -4102,7 +4102,7 @@ const almanaque0=almanaque;almanaque=function(y){almanaque0(y);if(esInv())return
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act="ventas-ant"]');if(a){e.stopPropagation();ventasAnterioresSheet()}},true);
 
 /* ===== Versión y botón «Actualizar» ===== */
-/*VER:2026.11.28-4*/
+/*VER:2026.11.28-5*/
 const VER_APP=(()=>{try{const m=document.documentElement.innerHTML.match(new RegExp('/\\*V'+'ER:([^*]+)\\*/'));return m?m[1]:'?'}catch(e){return '?'}})();
 const enWebPub=()=>'serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||location.hostname==='localhost');
 let verNueva=null,verMirada=0;
@@ -6382,6 +6382,13 @@ vConta=function(){let h=vConta84();if(esInv()||!abierto())return h;
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act="hacienda"]');if(a){e.preventDefault();haciendaSheet()}});
 const buscarTodo84=buscarTodo;
 buscarTodo=function(q){const n=norm(q).trim();if(!esInv()&&/^(hacienda|iva|irpf|impuestos|impuesto|303|130|modelo 303|modelo 130|trimestre|que pago a hacienda|cuanto pago a hacienda)$/.test(n))return '<div class="gs-tit">Dinero</div><button class="gs-it" data-act="hacienda"><span><b>🏛️ Hacienda</b><small>IVA e IRPF de cada trimestre</small></span><em>›</em></button>';return buscarTodo84(q)};
+
+/* ===== Protección: un registro incompleto (de otro aparato o de una versión vieja) no puede romper una pantalla ===== */
+function normalizarRegistros(){try{Object.values(M.t||{}).forEach(t=>{if(t&&!Array.isArray(t.ings))t.ings=[]})}catch(e){}}
+const render85=render;
+render=function(){normalizarRegistros();return render85.apply(this,arguments)};
+const saveRec85=saveRec;
+saveRec=function(kind,o){if(kind==='t'&&o&&!Array.isArray(o.ings))o=Object.assign({},o,{ings:[]});return saveRec85(kind,o)};
 
 /* (la lectura con IA está en a19.js y a20.js) */
 
