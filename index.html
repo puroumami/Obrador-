@@ -4102,7 +4102,7 @@ const almanaque0=almanaque;almanaque=function(y){almanaque0(y);if(esInv())return
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act="ventas-ant"]');if(a){e.stopPropagation();ventasAnterioresSheet()}},true);
 
 /* ===== Versión y botón «Actualizar» ===== */
-/*VER:2026.11.28-5*/
+/*VER:2026.12.03-1*/
 const VER_APP=(()=>{try{const m=document.documentElement.innerHTML.match(new RegExp('/\\*V'+'ER:([^*]+)\\*/'));return m?m[1]:'?'}catch(e){return '?'}})();
 const enWebPub=()=>'serviceWorker' in navigator&&(/github\.io$/.test(location.hostname)||location.hostname==='localhost');
 let verNueva=null,verMirada=0;
@@ -6389,6 +6389,22 @@ const render85=render;
 render=function(){normalizarRegistros();return render85.apply(this,arguments)};
 const saveRec85=saveRec;
 saveRec=function(kind,o){if(kind==='t'&&o&&!Array.isArray(o.ings))o=Object.assign({},o,{ings:[]});return saveRec85(kind,o)};
+
+/* ===== + Tarta nueva también desde Recetas y elaboración y desde el Escandallo (donde la buscas) ===== */
+let __nuevaDesde='';
+const BTN_NUEVA='<button class="btn full tn-add" data-nueva="1" style="margin:8px 0 4px">+ Tarta nueva (un sabor que no tienes)</button>';
+function ponBotonNueva(antesDe,desde){let n=0;const iv=setInterval(()=>{if(++n>200){clearInterval(iv);return}const sh=$('#sheet');if(!sh||$('[data-nueva]',sh))return;const ref=antesDe(sh);if(!ref)return;clearInterval(iv);
+  ref.insertAdjacentHTML('beforebegin',BTN_NUEVA);$('[data-nueva]',sh).onclick=()=>{__nuevaDesde=desde;formSabor()}},50)}
+const verRecetas86=verRecetas;
+verRecetas=function(){const r=verRecetas86.apply(this,arguments);if(!esInv())ponBotonNueva(sh=>[...sh.querySelectorAll('h3')].find(h=>/Seguridad/.test(h.textContent)),'receta');return r};
+const escandalloSheet86=escandalloSheet;
+escandalloSheet=function(){const r=escandalloSheet86.apply(this,arguments);if(!esInv())ponBotonNueva(sh=>{const L=sh.querySelectorAll('.es-r');return L.length?L[L.length-1].nextElementSibling:null},'esc');return r};
+/* después de guardarla: desde Recetas, directo a su receta; si no, los pasos */
+const pasosTartaNueva86=pasosTartaNueva;
+pasosTartaNueva=function(sid){const d=__nuevaDesde;__nuevaDesde='';if(d==='receta'){toast('Tarta guardada. Ahora su receta y elaboración');formReceta(sid);return}pasosTartaNueva86(sid);
+  /* el paso 1 lleva a la receta con su elaboración; los precios, en el paso 2 */
+  const b1=$('#tn-rec');if(b1){const r=recetaDe(sid),ok=!!(r&&(r.ings||[]).some(x=>+x.q>0));b1.innerHTML='<span class="small muted">'+(ok?'✓ Hecha':'Ingredientes, cantidades y pasos')+'</span><b>1 · 📝 Receta y elaboración</b>';b1.onclick=()=>formReceta(sid)}
+  const b2=$('#tn-pre');if(b2){const s=b2.querySelector('b');if(s)s.textContent='2 · 💶 Lo que te cuesta y a cuánto venderla'}};
 
 /* (la lectura con IA está en a19.js y a20.js) */
 
